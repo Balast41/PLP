@@ -27,13 +27,16 @@ body[data-theme="dark"] header {
 }
 
 body[data-theme="dark"] .headerButtons button,
-body[data-theme="dark"] #registerButton {
+body[data-theme="dark"] #registerButton,
+body[data-theme="dark"] #headerLanguageSelect {
     color: #e2e8f0;
     background-color: #1e293b;
+    border-color: #334155;
 }
 
 body[data-theme="dark"] .headerButtons button:hover,
-body[data-theme="dark"] #registerButton:hover {
+body[data-theme="dark"] #registerButton:hover,
+body[data-theme="dark"] #headerLanguageSelect:hover {
     background-color: #334155;
 }
 

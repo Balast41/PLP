@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="fr">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Le programme | ApprenTSAge</title>
+        <link rel="stylesheet" href="/stylesHeader.css">
+        <link rel="stylesheet" href="/stylesFooter.css">
+        <link rel="stylesheet" href="/stylesProgramme.css">
+        <link rel="stylesheet" href="/stylesSettings.css">
+        <link rel="stylesheet" href="/stylesTheme.css">
+    </head>
+    <body>
+        <div id="site-header"></div>
+        <main class="programme-page">
+            <section class="programme-intro" aria-labelledby="programme-title">
+                <h1 id="programme-title">Programme</h1>
+                <p>Chaque année suit une progression en cinq périodes.</p>
+            </section>
+
+            <div class="programme-years">
+                <section class="year-card year-card--beginner" aria-labelledby="year-one-title">
+                    <div class="year-heading">
+                        <span class="year-number" aria-hidden="true">01</span>
+                        <div>
+                            <p class="year-level">Année 1</p>
+                            <h2 id="year-one-title">Débutant</h2>
+                        </div>
+                    </div>
+                    <p class="year-summary">Le premier parcours, organisé en cinq périodes scolaires.</p>
+                    <ol class="period-list">
+                        <li>
+                            <div class="period period">
+                                <div class="period-overview">
+                                    <span class="period-name">Période 1</span>
+                                    <span class="period-hint">Nom de la Periode</span>
+                                </div>
+                                <button class="period-button" type="button" aria-label="Voir la période 1" onclick="location.href='/periode.html'">Voir</button>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="period">
+                                <div class="period-overview">
+                                    <span class="period-name">Période 2</span>
+                                    <span class="period-hint">Nom de la Periode</span>
+                                </div>
+                                <button class="period-button" type="button" aria-label="Voir la période 2" onclick="location.href='/periode.html'">Voir</button>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="period">
+                                <div class="period-overview">
+                                    <span class="period-name">Période 3</span>
+                                    <span class="period-hint">Nom de la Periode</span>
+                                </div>
+                                <button class="period-button" type="button" aria-label="Voir la période 3" onclick="location.href='/periode.html'">Voir</button>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="period">
+                                <div class="period-overview">
+                                    <span class="period-name">Période 4</span>
+                                    <span class="period-hint">Nom de la Periode</span>
+                                </div>
+                                <button class="period-button" type="button" aria-label="Voir la période 4" onclick="location.href='/periode.html'">Voir</button>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="period">
+                                <div class="period-overview">
+                                    <span class="period-name">Période 5</span>
+                                    <span class="period-hint">Nom de la Periode</span>
+                                </div>
+                                <button class="period-button" type="button" aria-label="Voir la période 5" onclick="location.href='/periode.html'">Voir</button>
+                            </div>
+                        </li>
+                    </ol>
+                </section>
+
+                <section class="year-card year-card--future" aria-labelledby="year-two-title">
+                    <div class="year-heading">
+                        <span class="year-number" aria-hidden="true">02</span>
+                        <div>
+                            <p class="year-level">Année 2</p>
+                            <h2 id="year-two-title">Intermédiaire</h2>
+                        </div>
+                    </div>
+                    <p class="year-summary">Un abonnement distinct, avec un contenu à réaliser.</p>
+                    <ol class="period-list future-periods">
+                        <li><span>Période 1</span><span class="status">À construire</span></li>
+                        <li><span>Période 2</span><span class="status">À construire</span></li>
+                        <li><span>Période 3</span><span class="status">À construire</span></li>
+                        <li><span>Période 4</span><span class="status">À construire</span></li>
+                        <li><span>Période 5</span><span class="status">À construire</span></li>
+                    </ol>
+                    <p class="subscription-note">Abonnement indépendant de l’année 1</p>
+                </section>
+
+                <section class="year-card year-card--future" aria-labelledby="year-three-title">
+                    <div class="year-heading">
+                        <span class="year-number" aria-hidden="true">03</span>
+                        <div>
+                            <p class="year-level">Année 3</p>
+                            <h2 id="year-three-title">Avancé</h2>
+                        </div>
+                    </div>
+                    <p class="year-summary">Un abonnement distinct, avec un contenu à réaliser.</p>
+                    <ol class="period-list future-periods">
+                        <li><span>Période 1</span><span class="status">À construire</span></li>
+                        <li><span>Période 2</span><span class="status">À construire</span></li>
+                        <li><span>Période 3</span><span class="status">À construire</span></li>
+                        <li><span>Période 4</span><span class="status">À construire</span></li>
+                        <li><span>Période 5</span><span class="status">À construire</span></li>
+                    </ol>
+                    <p class="subscription-note">Abonnement indépendant de l’année 1</p>
+                </section>
+            </div>
+        </main>
+        <div id="site-footer"></div>
+        <script src="/components.js"></script>
+    </body>
+</html>

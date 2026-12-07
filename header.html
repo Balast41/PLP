@@ -10,16 +10,22 @@
     </button>
     <div id="headerMenu">
     <div class="headerButtons">
-        <button id="ExercicesButton" onclick="location.href='/exosR.html'" hidden>Exercices</button>
-        <button id="DashboardButton">Tableau de bord</button>
-        <button id="aboutButton">À propos</button>
+        <button id="ProgrammeButton" onclick="location.href='/programme.html'" data-i18n="header.program">Programme</button>
+        <button id="ExercicesButton" onclick="location.href='/exosR.html'" hidden data-i18n="header.exercises">Exercices</button>
+        <button id="UsersButton" hidden data-i18n="header.users">Utilisateurs</button>
+        <button id="PlanningButton" hidden data-i18n="header.planning">Planning</button>
+        <button id="FreeTry" data-i18n="header.freeTry">Essai gratuit</button>
     </div>
     <div class="headerUser">
+        <select id="headerLanguageSelect" aria-label="Choisir la langue">
+            <option value="fr">Français</option>
+            <option value="en">English</option>
+        </select>
         <img id="userPDP" src="/img/pdp.png" hidden>
         <span id="userName" hidden>Nom d'utilisateur</span>
-        <button id="logoutButton" hidden>Déconnexion</button>
-        <button id="registerButton" onclick="location.href='/register.html'">Inscription</button>
-        <button id="loginButton" onclick="location.href='/login.html'">Connexion</button>
+        <button id="logoutButton" hidden data-i18n="header.logout">Déconnexion</button>
+        <button id="registerButton" onclick="location.href='/register.html'" data-i18n="header.register">Inscription</button>
+        <button id="loginButton" onclick="location.href='/login.html'" data-i18n="header.login">Connexion</button>
     </div>
     </div>
 </header>

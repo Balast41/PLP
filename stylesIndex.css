@@ -25,7 +25,7 @@ body {
     display: flex;
     flex-direction: column;
     overflow: hidden;
-    font-family: "San Francisco Pro Display", Arial, sans-serif;
+    font-family: Roboto, "Segoe UI", Arial, sans-serif;
     background-color: #ffffff;
     color: #333;
 }
@@ -71,7 +71,7 @@ h1 {
     font-size: clamp(1.75rem, 4vw, 2.5rem);
     line-height: 1.12;
     margin: 0 0 16px;
-    font-family: "SF Pro Heavy", Arial, sans-serif;
+    font-family: inherit;
 }
 
 #heroLeft > p {

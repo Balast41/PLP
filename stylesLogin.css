@@ -16,6 +16,10 @@
     font-weight: 100 900;
 }
 
+body {
+    font-family: Roboto, "Segoe UI", Arial, sans-serif;
+}
+
 form#loginForm {
     width: min(480px, calc(100% - 32px));
     margin: 48px auto;
@@ -30,14 +34,14 @@ form#loginForm {
 #loginForm h2 {
     margin: 0 0 24px;
     text-align: center;
-    font-family: "SF Pro Heavy", Arial, sans-serif;
+    font-family: inherit;
 }
 
 #loginForm label {
     display: block;
     margin: 16px 0 6px;
     font-weight: 600;
-    font-family: "SF Pro Display", Arial, sans-serif;
+    font-family: inherit;
 }
 
 

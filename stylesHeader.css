@@ -7,6 +7,7 @@
 header {
     background-color: #ffffff;
     color: #333;
+    font-family: Roboto, "Segoe UI", Arial, sans-serif;
     min-height: 84px;
     padding: 14px 20px;
     display: grid;
@@ -14,6 +15,31 @@ header {
     align-items: center;
     border-bottom: 1px solid #e9ecef;
     box-sizing: border-box;
+}
+
+header button {
+    font-family: inherit;
+}
+
+#headerLanguageSelect {
+    min-height: 40px;
+    padding: 8px 12px;
+    border: 1px solid #dfe3e8;
+    border-radius: 6px;
+    background: #fff;
+    color: #333;
+    font: inherit;
+    cursor: pointer;
+}
+
+#headerLanguageSelect:hover {
+    border-color: #cbd5e1;
+    background: #f8fafc;
+}
+
+#headerLanguageSelect:focus-visible {
+    outline: 2px solid #80bdff;
+    outline-offset: 2px;
 }
 
 #headerMenu {
@@ -206,7 +232,8 @@ header {
     }
 
     .headerButtons button,
-    .headerUser button {
+    .headerUser button,
+    #headerLanguageSelect {
         width: 100%;
         min-height: 44px;
         padding: 10px;

@@ -1,0 +1,431 @@
+@font-face{
+    font-family: "Chalkboard";
+    src: url("fonts/Chalkboard-Regular.ttf");
+    font-weight: 100 900;
+}
+
+@font-face{
+    font-family: "SF Pro Display";
+    src: url("fonts/SF-Pro-Display-Regular.otf");
+    font-weight: 100 900;
+}
+
+@font-face{
+    font-family: "SF Pro Heavy";
+    src: url("fonts/SF-Pro-Text-Heavy.otf");
+    font-weight: 100 900;
+}
+
+.programme-page {
+    flex: 1 0 auto;
+    width: min(1320px, calc(100% - 40px));
+    margin: 0 auto;
+    padding: clamp(32px, 5vw, 64px) 0;
+    box-sizing: border-box;
+    font-family: Roboto, "Segoe UI", Arial, sans-serif;
+}
+
+.programme-intro {
+    max-width: 720px;
+    margin: 0 auto 36px;
+    text-align: center;
+}
+
+.programme-intro .eyebrow {
+    margin: 0 0 10px;
+    color: #2563a6;
+    font-size: 0.78rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+
+.programme-intro h1 {
+    margin: 0;
+    color: #17365d;
+    font-size: clamp(2rem, 4vw, 3rem);
+    line-height: 1.1;
+}
+
+.programme-intro > p:last-child {
+    max-width: 620px;
+    margin: 14px auto 0;
+    color: #526174;
+    font-size: 1.05rem;
+    line-height: 1.55;
+}
+
+.programme-years {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: start;
+    gap: 20px;
+}
+
+.year-card {
+    min-width: 0;
+    padding: 22px;
+    border: 1px solid #dfe6ee;
+    border-radius: 20px;
+    background: #fff;
+    box-shadow: 0 8px 26px rgb(25 54 93 / 0.06);
+}
+
+.year-card--beginner {
+    border-top: 4px solid #3482d2;
+}
+
+.year-card--future {
+    border-top: 4px solid #b8c5d3;
+}
+
+.year-heading {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.year-number {
+    display: grid;
+    width: 48px;
+    height: 48px;
+    flex: 0 0 48px;
+    place-items: center;
+    border-radius: 14px;
+    background: #eaf3ff;
+    color: #1d5d9c;
+    font-size: 1.05rem;
+    font-weight: 800;
+}
+
+.year-card--future .year-number {
+    background: #f0f3f6;
+    color: #66778a;
+}
+
+.year-level {
+    margin: 0 0 2px;
+    color: #64748b;
+    font-size: 0.82rem;
+    font-weight: 700;
+}
+
+.year-heading h2 {
+    margin: 0;
+    color: #1d2b3d;
+    font-size: 1.4rem;
+    line-height: 1.2;
+}
+
+.year-summary {
+    min-height: 3.1em;
+    margin: 18px 0;
+    color: #5b6878;
+    font-size: 0.94rem;
+    line-height: 1.5;
+}
+
+.period-list {
+    display: grid;
+    gap: 9px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.period {
+    display: flex;
+    min-height: 68px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 12px;
+    box-sizing: border-box;
+    overflow: hidden;
+    border: 1px solid #e1e7ee;
+    border-radius: 12px;
+    background: #fbfcfe;
+}
+
+.period-overview {
+    display: grid;
+    min-width: 0;
+    gap: 4px;
+}
+
+.period-name {
+    color: #26384d;
+    font-weight: 750;
+}
+
+.period-button {
+    flex: 0 0 auto;
+    min-height: 38px;
+    padding: 8px 14px;
+    border: 0;
+    border-radius: 8px;
+    background: #3482d2;
+    color: #fff;
+    font-family: inherit;
+    font-size: 0.88rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 0.18s ease, transform 0.18s ease;
+}
+
+.period-button:hover {
+    background: #2469b2;
+    transform: translateY(-1px);
+}
+
+.period-button:focus-visible,
+.exercise-tree a:focus-visible {
+    outline: 3px solid #7bb8f2;
+    outline-offset: 3px;
+}
+
+.period-hint {
+    margin: 0;
+    color: #718096;
+    font-size: 0.78rem;
+    font-weight: 600;
+}
+
+.period--highlight {
+    border-color: #8db9e6;
+    background: #edf6ff;
+}
+
+.period--highlight .period-name {
+    color: #164b80;
+}
+
+.exercise-tree {
+    padding: 0 14px 14px;
+    color: #46576a;
+    font-size: 0.88rem;
+}
+
+.tree-title {
+    margin: 0 0 8px;
+    color: #3d5874;
+    font-size: 0.79rem;
+    font-weight: 750;
+}
+
+.exercise-tree ul {
+    margin: 0;
+    padding-left: 18px;
+    list-style: none;
+}
+
+.exercise-tree > ul {
+    border-left: 1px solid #a9bed3;
+}
+
+.exercise-tree li {
+    position: relative;
+    padding: 4px 0 4px 10px;
+}
+
+.exercise-tree li::before {
+    position: absolute;
+    top: 0.95em;
+    left: -1px;
+    width: 9px;
+    border-top: 1px solid #a9bed3;
+    content: "";
+}
+
+.exercise-tree a {
+    color: #195e9e;
+    font-weight: 650;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+}
+
+.exercise-tree a:hover {
+    color: #0c4074;
+}
+
+.future-periods li {
+    display: flex;
+    min-height: 48px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 0 12px;
+    border: 1px solid #e7ebf0;
+    border-radius: 12px;
+    color: #536273;
+    font-size: 0.92rem;
+    font-weight: 700;
+}
+
+.status {
+    color: #7a8796;
+    font-size: 0.75rem;
+    font-weight: 650;
+}
+
+.subscription-note {
+    margin: 16px 0 0;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: #f3f5f8;
+    color: #66778a;
+    font-size: 0.8rem;
+    font-weight: 650;
+    text-align: center;
+}
+
+body[data-theme="dark"] .programme-intro .eyebrow {
+    color: #93c5fd;
+}
+
+body[data-theme="dark"] .programme-intro h1,
+body[data-theme="dark"] .year-heading h2 {
+    color: #e2e8f0;
+}
+
+body[data-theme="dark"] .programme-intro > p:last-child,
+body[data-theme="dark"] .year-summary {
+    color: #aab8ca;
+}
+
+body[data-theme="dark"] .year-card {
+    border-color: #334155;
+    background: #1e293b;
+    box-shadow: none;
+}
+
+body[data-theme="dark"] .year-card--beginner {
+    border-top-color: #60a5fa;
+}
+
+body[data-theme="dark"] .year-number {
+    background: #1e3a5f;
+    color: #bfdbfe;
+}
+
+body[data-theme="dark"] .year-card--future .year-number,
+body[data-theme="dark"] .subscription-note {
+    background: #263449;
+    color: #aab8ca;
+}
+
+body[data-theme="dark"] .year-level,
+body[data-theme="dark"] .period-hint,
+body[data-theme="dark"] .status {
+    color: #aab8ca;
+}
+
+body[data-theme="dark"] .period,
+body[data-theme="dark"] .future-periods li {
+    border-color: #475569;
+    background: #182538;
+    color: #dbe5f1;
+}
+
+body[data-theme="dark"] .period-name {
+    color: #dbe5f1;
+}
+
+body[data-theme="dark"] .period--highlight {
+    border-color: #3b82f6;
+    background: #1e3a5f;
+}
+
+body[data-theme="dark"] .period--highlight .period-name,
+body[data-theme="dark"] .tree-title,
+body[data-theme="dark"] .exercise-tree a {
+    color: #bfdbfe;
+}
+
+body[data-theme="dark"] .period-button {
+    background: #2563a6;
+}
+
+body[data-theme="dark"] .period-button:hover {
+    background: #3b82f6;
+}
+
+body[data-theme="dark"] .exercise-tree {
+    color: #cbd5e1;
+}
+
+body[data-theme="dark"] .exercise-tree > ul,
+body[data-theme="dark"] .exercise-tree li::before {
+    border-color: #60738b;
+}
+
+body[data-theme="dark"] .exercise-tree a:hover {
+    color: #eff6ff;
+}
+
+@media (max-width: 1000px) {
+    .programme-years {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .year-card--beginner {
+        grid-column: 1 / -1;
+    }
+
+    .year-card--beginner .period-list {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 650px) {
+    .programme-page {
+        width: min(100% - 28px, 480px);
+        padding: 32px 0;
+    }
+
+    .programme-intro {
+        margin-bottom: 24px;
+        text-align: left;
+    }
+
+    .programme-intro > p:last-child {
+        font-size: 0.98rem;
+    }
+
+    .programme-years {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 14px;
+    }
+
+    .year-card--beginner {
+        grid-column: auto;
+    }
+
+    .year-card--beginner .period-list {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .year-card {
+        padding: 18px;
+    }
+
+    .year-summary {
+        min-height: auto;
+    }
+
+    .period {
+        gap: 8px;
+        padding: 9px;
+    }
+
+    .period-button {
+        padding: 8px 11px;
+        font-size: 0.82rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .period-button {
+        transition: none;
+    }
+}

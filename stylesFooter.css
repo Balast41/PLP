@@ -12,6 +12,7 @@ body {
 footer {
     background-color: #f8f9fa;
     color: #334155;
+    font-family: Roboto, "Segoe UI", Arial, sans-serif;
     padding: 24px max(20px, calc((100% - 1200px) / 2));
     box-sizing: border-box;
     border-top: 1px solid #e9ecef;

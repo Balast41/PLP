@@ -1,5 +1,29 @@
 const demoUserNameKey = "plp.demoUserName";
 const themeStorageKey = "plp.theme";
+const languageStorageKey = "plp.language";
+
+const translations = {
+    fr: {
+        "header.login": "Connexion",
+        "header.register": "Inscription",
+        "header.logout": "Déconnexion",
+        "header.exercises": "Exercices",
+        "header.program": "Programme",
+        "header.users": "Utilisateurs",
+        "header.planning": "Planning",
+        "header.freeTry": "Essai gratuit"
+    },
+    en: {
+        "header.login": "Login",
+        "header.register": "Register",
+        "header.logout": "Logout",
+        "header.exercises": "Exercises",
+        "header.program": "Program",
+        "header.users": "Users",
+        "header.planning": "Planning",
+        "header.freeTry": "Free Trial"
+    }
+};
 
 function updateHeader() {
     const storedUserName = localStorage.getItem(demoUserNameKey);
@@ -12,6 +36,8 @@ function updateHeader() {
     const exos2Button = document.getElementById("exos2B");
     const exos3Button = document.getElementById("exos3B");
     const exosButton = document.getElementById("ExercicesButton");
+    const usersButton = document.getElementById("UsersButton");
+    const planningButton = document.getElementById("PlanningButton");
 
     if (userName) {
         userName.textContent = storedUserName || "";
@@ -29,6 +55,12 @@ function updateHeader() {
     if (pdpImage){
         registerButton.hidden = Boolean(storedUserName);
         pdpImage.hidden = !storedUserName;
+    }
+    if (usersButton){
+        usersButton.hidden = !storedUserName;
+    }
+    if (planningButton){
+        planningButton.hidden = !storedUserName;
     }
     if (exos1Button){
         registerButton.hidden = Boolean(storedUserName);
@@ -149,6 +181,36 @@ function configureTheme() {
     });
 }
 
+function configureLanguage() {
+    const languageSelects = [
+        document.getElementById("headerLanguageSelect"),
+        document.getElementById("languageSelect")
+    ].filter(Boolean);
+    if (!languageSelects.length) {
+        return;
+    }
+
+    const supportedLanguages = new Set(
+        Array.from(languageSelects[0].options, (option) => option.value)
+    );
+    const savedLanguage = localStorage.getItem(languageStorageKey);
+    const selectedLanguage = supportedLanguages.has(savedLanguage)
+        ? savedLanguage
+        : languageSelects[0].value;
+
+    languageSelects.forEach((select) => {
+        select.value = selectedLanguage;
+        select.addEventListener("change", () => {
+            const language = select.value;
+            localStorage.setItem(languageStorageKey, language);
+            languageSelects.forEach((languageSelect) => {
+                languageSelect.value = language;
+                applyLanguage(language);
+            });
+        });
+    });
+}
+
 function configureRegisterForm() {
     const form = document.getElementById("registerForm");
     if (!form) {
@@ -180,11 +242,29 @@ function togglePasswordVisibility(inputId) {
     }
 }
 
+// Language
+
+function applyLanguage(language) {
+    const dictionary = translations[language] || translations.fr;
+
+    document.documentElement.lang = language;
+
+    document.querySelectorAll("[data-i18n]").forEach((element) => {
+        const key = element.dataset.i18n;
+        const text = dictionary[key] ?? translations.fr[key];
+
+        if (text !== undefined) {
+            element.textContent = text;
+        }
+    });
+}
+
 window.togglePasswordVisibility = togglePasswordVisibility;
 
 updateHeader();
 configureMobileHeader();
 configureSettingsPanel();
 configureTheme();
+configureLanguage();
 configureLoginForm();
 configureRegisterForm();
