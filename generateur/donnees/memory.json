@@ -1,16 +1,16 @@
 {
   "version": 1,
   "type": "memory",
-  "enonce": "Trouve les paires d'éléments identiques.",
+  "enonce": "Associe chaque image à la partie du corps correspondante.",
   "difficultes": {
     "1": {"nombre_paires": 3},
     "2": {"nombre_paires": 4},
     "3": {"nombre_paires": 5}
   },
   "modeles": [
-    {"paires": [["🐟", "poisson"], ["🌸", "fleur"], ["⭐", "étoile"], ["✈️", "avion"], ["🚲", "vélo"]]},
-    {"paires": [["🌙", "lune"], ["🍌", "banane"], ["🔑", "clé"], ["🐶", "chien"], ["🐔", "poule"]]},
-    {"paires": [["🟥", "rouge"], ["3️⃣", "trois"], ["🛏️", "lit"], ["🥄", "cuillère"], ["🚪", "porte"]]},
-    {"paires": [["🧼", "savon"], ["⚽", "ballon"], ["🥕", "carotte"], ["🍎", "pomme"], ["✏️", "crayon"]]}
+    {"paires": [["/exercices/img/cheveux.png", "Cheveux"], ["/exercices/img/cheville.png", "Cheville"], ["/exercices/img/epaule.png", "Épaule"], ["/exercices/img/nez.png", "Nez"], ["/exercices/img/nombril.png", "Nombril"]]},
+    {"paires": [["/exercices/img/oeil.png", "Œil"], ["/exercices/img/oreille.png", "Oreille"], ["/exercices/img/poignet.png", "Poignet"], ["/exercices/img/cheveux.png", "Cheveux"], ["/exercices/img/cheville.png", "Cheville"]]},
+    {"paires": [["/exercices/img/epaule.png", "Épaule"], ["/exercices/img/nez.png", "Nez"], ["/exercices/img/oeil.png", "Œil"], ["/exercices/img/oreille.png", "Oreille"], ["/exercices/img/poignet.png", "Poignet"]]},
+    {"paires": [["/exercices/img/nombril.png", "Nombril"], ["/exercices/img/cheveux.png", "Cheveux"], ["/exercices/img/epaule.png", "Épaule"], ["/exercices/img/oreille.png", "Oreille"], ["/exercices/img/poignet.png", "Poignet"]]}
   ]
 }

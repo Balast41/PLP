@@ -10,14 +10,14 @@
   "modeles": [
     {
       "paires": [
-        ["/exercices/association/img/cheveux.png", "Cheveux"],
-        ["/exercices/association/img/cheville.png", "Cheville"],
-        ["/exercices/association/img/epaule.png", "Épaule"],
-        ["/exercices/association/img/nez.png", "Nez"],
-        ["/exercices/association/img/nombril.png", "Nombril"],
-        ["/exercices/association/img/oeil.png", "Oeil"],
-        ["/exercices/association/img/oreille.png", "Oreille"],
-        ["/exercices/association/img/poignet.png", "Poignet"]
+        ["/exercices/img/cheveux.png", "Cheveux"],
+        ["/exercices/img/cheville.png", "Cheville"],
+        ["/exercices/img/epaule.png", "Épaule"],
+        ["/exercices/img/nez.png", "Nez"],
+        ["/exercices/img/nombril.png", "Nombril"],
+        ["/exercices/img/oeil.png", "Oeil"],
+        ["/exercices/img/oreille.png", "Oreille"],
+        ["/exercices/img/poignet.png", "Poignet"]
       ]
     }
   ]

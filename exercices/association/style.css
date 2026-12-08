@@ -88,7 +88,7 @@ main {
 .item .emoji { font-size: 2.2rem; line-height: 1; }
 
 .item.selected { border-color: var(--accent); box-shadow: 0 0 0 4px rgb(59 91 219 / .2); }
-.item.done { border-color: var(--c, var(--ok)); cursor: default; }
+.item.done { border-color: var(--c, var(--ok)); cursor: default; border-width: 4px;}
 .item.wrong { border-color: var(--ko); animation: shake .4s; }
 .item.dragging { opacity: .35; }
 .item.drop-target { border-color: var(--accent); background: #eef1ff; }
