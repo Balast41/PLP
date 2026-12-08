@@ -28,15 +28,24 @@
             <input type="password" id="confirmPassword" name="confirmPassword" minlength="12" maxlength="128" required>
             <input type="checkbox" id="showConfirmPassword" onchange="togglePasswordVisibility('confirmPassword')"> Afficher le mot de passe
 
+            <!--
             <label for="role">Rôle :</label>
-            <input type="radio" id="student" name="role" value="child" required>
+            <input type="radio" id="student" name="role" value="student" required>
             <label for="student">Étudiant</label>
             <input type="radio" id="teacher" name="role" value="teacher" required>
             <label for="teacher">Enseignant</label>
             <input type="radio" id="parent" name="role" value="parent" required>
             <label for="parent">Parent</label>
             <input type="radio" id="support" name="role" value="support" required>
-            <label for="support">Accompagnant</label>
+            <label for="support">Accompagnant</label>-->
+
+            <label for="role">Rôle :</label>
+            <select id="role" name="role">
+                <option id="student" name="role" value="student">Étudiant</option>
+                <option id="teacher" name="role" value="teacher" selected>Enseignant</option>
+                <option id="parent" name="role" value="parent">Parent</option>
+                <option id="support" name="role" value="support">Accompagnant</option>
+            </select>
 
             <p id="authMessage" role="status" aria-live="polite" hidden></p>
             <button type="submit" id="Inscription">S'inscrire</button>
