@@ -92,7 +92,7 @@
 
 .domain-card {
     min-width: 0;
-    padding: 24px;
+    padding: 17px 19px;
     border: 1px solid #dfe7ef;
     border-top: 4px solid #3381c8;
     border-radius: 18px;
@@ -107,16 +107,16 @@
 .domain-heading {
     display: flex;
     align-items: center;
-    gap: 13px;
-    padding-bottom: 18px;
+    gap: 10px;
+    padding-bottom: 12px;
     border-bottom: 1px solid #e8edf2;
 }
 
 .domain-index {
     display: grid;
-    width: 44px;
-    height: 44px;
-    flex: 0 0 44px;
+    width: 36px;
+    height: 36px;
+    flex: 0 0 36px;
     place-items: center;
     border-radius: 13px;
     background: #eaf3ff;
@@ -139,15 +139,15 @@
 
 .category-list {
     display: grid;
-    gap: 16px;
-    margin: 18px 0 0;
+    gap: 11px;
+    margin: 13px 0 0;
     padding: 0;
     list-style: none;
 }
 
 .category {
     position: relative;
-    padding-left: 18px;
+    padding-left: 12px;
     border-left: 1px solid #b7c9da;
 }
 
@@ -158,17 +158,17 @@
 .category h3 {
     display: flex;
     align-items: center;
-    gap: 9px;
-    margin: 0 0 10px;
+    gap: 7px;
+    margin: 0 0 6px;
     color: #32465d;
     font-size: 1rem;
 }
 
 .category-index {
     display: grid;
-    width: 24px;
-    height: 24px;
-    flex: 0 0 24px;
+    width: 21px;
+    height: 21px;
+    flex: 0 0 21px;
     place-items: center;
     border-radius: 50%;
     background: #f0f5fa;
@@ -179,50 +179,127 @@
 
 .exercise-list {
     display: grid;
-    gap: 8px;
-    margin: 0 0 0 10px;
-    padding: 0 0 0 14px;
-    border-left: 1px solid #d9e3ec;
+    grid-template-columns: repeat(auto-fit, minmax(104px, 1fr));
+    gap: 6px;
+    margin: 0 0 0 6px;
+    padding: 0 0 0 8px;
     list-style: none;
 }
 
-.exercise-link {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: center;
-    gap: 3px 12px;
-    padding: 12px 14px;
-    border: 1px solid #e2eaf1;
-    border-radius: 11px;
-    background: #f9fbfd;
-    color: inherit;
-    text-decoration: none;
-    transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+.exercise-item {
+    position: relative;
+    min-width: 0;
+    border: 1px solid #dfe3e8;
+    border-radius: 8px;
+    background: #f6f7f9;
 }
 
+.exercise-item--available {
+    border-color: #9fd5b2;
+    background: #f0faf3;
+}
+
+.exercise-item:hover,
+.exercise-item:focus-within {
+    z-index: 3;
+}
+
+.exercise-item > summary {
+    display: flex;
+    min-height: 38px;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 3px;
+    padding: 6px 8px;
+    border-radius: inherit;
+    cursor: pointer;
+    list-style: none;
+}
+
+.exercise-item > summary::-webkit-details-marker {
+    display: none;
+}
 
 .exercise-label {
-    color: #195e9e;
-    font-size: 0.96rem;
-    font-weight: 750;
+    color: #606b79;
+    font-size: 0.84rem;
+    font-weight: 700;
 }
 
 .domain-card--think .exercise-label {
-    color: #5146a0;
+    color: #606b79;
 }
 
-.exercise-description {
-    grid-column: 1;
+.exercise-item--available .exercise-label {
+    color: #22623a;
+}
+
+.exercise-access-hint {
     color: #68778a;
-    font-size: 0.84rem;
-    line-height: 1.4;
+    font-size: 0.69rem;
+    line-height: 1.1;
 }
 
-.exercise-arrow {
-    grid-column: 2;
-    grid-row: 1 / span 2;
-    color: #4a739b;
-    font-size: 1.25rem;
+.exercise-item--available .exercise-access-hint {
+    color: #287044;
+    font-weight: 700;
+}
+
+.exercise-actions {
+    position: absolute;
+    z-index: 2;
+    top: calc(100% + 5px);
+    left: 0;
+    display: none;
+    width: min(230px, calc(100vw - 48px));
+    box-sizing: border-box;
+    padding: 6px;
+    border: 1px solid #dfe7ef;
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 10px 26px rgb(25 54 93 / 0.14);
+}
+
+.exercise-item[open] > .exercise-actions,
+.exercise-item:hover > .exercise-actions,
+.exercise-item:focus-within > .exercise-actions {
+    display: grid;
+}
+
+.exercise-actions a,
+.exercise-actions button {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 9px 10px;
+    border: 0;
+    border-radius: 7px;
+    background: transparent;
+    color: #29445f;
+    font: inherit;
+    font-size: 0.88rem;
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.exercise-actions a:hover,
+.exercise-actions button:not(:disabled):hover {
+    background: #edf5fc;
+    color: #155e9b;
+}
+
+.exercise-actions button:disabled {
+    color: #8995a3;
+    cursor: not-allowed;
+}
+
+.exercise-actions a:focus-visible,
+.exercise-actions button:focus-visible,
+.exercise-item > summary:focus-visible {
+    outline: 3px solid #79b9f1;
+    outline-offset: 2px;
 }
 
 .back-to-programme {
@@ -299,8 +376,7 @@ body[data-theme="dark"] .domain-card--think .domain-index {
     color: #d3ceff;
 }
 
-body[data-theme="dark"] .category,
-body[data-theme="dark"] .exercise-list {
+body[data-theme="dark"] .category {
     border-color: #52667e;
 }
 
@@ -309,24 +385,45 @@ body[data-theme="dark"] .category-index {
     color: #cbd5e1;
 }
 
-body[data-theme="dark"] .exercise-link {
+body[data-theme="dark"] .exercise-label,
+body[data-theme="dark"] .domain-card--think .exercise-label {
+    color: #cbd5e1;
+}
+
+body[data-theme="dark"] .exercise-item {
     border-color: #475569;
     background: #182538;
 }
 
-body[data-theme="dark"] .exercise-link:hover {
-    border-color: #3b82f6;
-    background: #1e3a5f;
+body[data-theme="dark"] .exercise-item--available {
+    border-color: #39744c;
+    background: #193326;
 }
 
-body[data-theme="dark"] .domain-card--think .exercise-link:hover {
-    border-color: #8278d0;
-    background: #302d53;
+body[data-theme="dark"] .exercise-item--available .exercise-label,
+body[data-theme="dark"] .exercise-item--available .exercise-access-hint {
+    color: #a7e4b7;
 }
 
-body[data-theme="dark"] .exercise-label,
-body[data-theme="dark"] .domain-card--think .exercise-label {
+body[data-theme="dark"] .exercise-actions {
+    border-color: #475569;
+    background: #1e293b;
+    color: #e2e8f0;
+}
+
+body[data-theme="dark"] .exercise-actions a,
+body[data-theme="dark"] .exercise-actions button {
+    color: #dbeafe;
+}
+
+body[data-theme="dark"] .exercise-actions a:hover,
+body[data-theme="dark"] .exercise-actions button:not(:disabled):hover {
+    background: #263d59;
     color: #bfdbfe;
+}
+
+body[data-theme="dark"] .exercise-access-hint {
+    color: #aab8ca;
 }
 
 @media (max-width: 760px) {
@@ -336,7 +433,7 @@ body[data-theme="dark"] .domain-card--think .exercise-label {
     }
 
     .domain-card {
-        padding: 20px;
+        padding: 16px;
     }
 }
 
@@ -361,12 +458,6 @@ body[data-theme="dark"] .domain-card--think .exercise-label {
     }
 
     .domain-card {
-        padding: 18px;
-    }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .exercise-link {
-        transition: none;
+        padding: 14px;
     }
 }

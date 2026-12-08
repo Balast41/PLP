@@ -78,6 +78,7 @@ main {
 }
 .item.image, .item.word { cursor: grab; touch-action: none; }
 .item.image:active, .item.word:active { cursor: grabbing; }
+.item.image { padding: 4px 8px; }
 .item:hover:not(:disabled) { border-color: var(--accent); transform: translateY(-1px); }
 .item:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 .item img {
