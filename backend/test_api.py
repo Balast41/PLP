@@ -1,6 +1,8 @@
 """Tests HTTP légers : python -m unittest backend.test_api -v."""
 
 import unittest
+import tempfile
+from pathlib import Path
 from uuid import uuid4
 
 from fastapi.testclient import TestClient
@@ -11,8 +13,23 @@ from .store import ExerciseStore
 
 class ApiTests(unittest.TestCase):
     def setUp(self):
-        self.client = TestClient(create_app())
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.client = TestClient(create_app(str(Path(self.tmp.name) / 'test.sqlite3')))
         self.addCleanup(self.client.close)
+        email = f'{uuid4().hex}@example.test'
+        registered = self.client.post('/api/v1/auth/register', json={
+            'email': email, 'username': 'Test user',
+            'password': 'Example-password-123', 'role': 'teacher',
+        })
+        self.assertEqual(registered.status_code, 201)
+        login = self.client.post('/api/v1/auth/login', json={
+            'email': email, 'password': 'Example-password-123',
+        })
+        self.assertEqual(login.status_code, 200)
+        self.client.headers.update({
+            'Authorization': 'Bearer ' + login.json()['access_token'],
+        })
 
     def test_health_catalog_and_documentation(self):
         self.assertEqual(self.client.get('/health').json(), {'status': 'ok'})
@@ -42,8 +59,27 @@ class ApiTests(unittest.TestCase):
                     correction = self.client.post(url + '/answers', json={'reponse': solution})
                     self.assertEqual(correction.status_code, 200)
                     self.assertTrue(correction.json()['correcte'])
-                    wrong = {} if kind == 'association' else 'absent' if kind == 'intrus' else -1
+                    wrong = (
+                        {} if kind == 'association'
+                        else {'image': '/absent.png', 'alt': 'absent'} if kind == 'intrus'
+                        else -1
+                    )
                     self.assertFalse(self.client.post(url + '/answers', json={'reponse': wrong}).json()['correcte'])
+
+    def test_exercise_routes_require_authentication(self):
+        client = TestClient(self.client.app)
+        with client:
+            self.assertEqual(client.post('/api/v1/exercises', json={}).status_code, 401)
+            self.assertEqual(client.get('/api/v1/exercise-types').status_code, 200)
+
+    def test_association_pair_correction(self):
+        response = self.client.post('/api/v1/exercises', json={'type': 'association'})
+        exercise = response.json()
+        solution = self.client.app.state.exercises.get(exercise['identifiant'])['bonne_reponse']
+        left, right = next(iter(solution.items()))
+        url = f"/api/v1/exercises/{exercise['identifiant']}/pairs"
+        self.assertTrue(self.client.post(url, json={'gauche': left, 'droite': right}).json()['correcte'])
+        self.assertFalse(self.client.post(url, json={'gauche': left, 'droite': right + '?'}).json()['correcte'])
 
     def test_default_generation(self):
         response = self.client.post('/api/v1/exercises', json={})

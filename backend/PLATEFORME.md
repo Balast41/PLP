@@ -11,8 +11,9 @@ python -m uvicorn backend.main:app --reload
 Documentation interactive de toutes les routes et de tous leurs schémas :
 `http://127.0.0.1:8000/docs`. Contrat OpenAPI : `/openapi.json`.
 Toutes les routes de ce document commencent par `/api/v1`.
-Le frontend n'est pas modifié : ses formulaires de démonstration doivent être
-raccordés à ces endpoints pour utiliser la véritable authentification.
+Les formulaires d'inscription et de connexion du frontend utilisent ces
+endpoints. Le jeton de session est conservé dans le navigateur et les pages
+de la plateforme le vérifient auprès de `/users/me`.
 
 ## Comptes et authentification
 
@@ -31,6 +32,9 @@ copier le jeton issu de la connexion dans le bouton **Authorize**.
 
 Un compte public contient `id`, `username`, `email`, `role`, `active`,
 `created_at`. Jamais de hash de mot de passe ni de jeton stocké.
+Les pages protégées redirigent vers la connexion si le jeton est absent ou
+expiré. L'inscription crée un compte persistant dans SQLite, puis demande une
+connexion explicite.
 Rôles d'inscription : `child` (élève, quel que soit son âge), `teacher`,
 `parent`, `support`. `admin` est créé uniquement par commande locale.
 Nom : 1 à 100 caractères ; mot de passe : 12 à 128 caractères. Les emails
@@ -224,8 +228,8 @@ python -m pip install -r backend/requirements-dev.txt
 python -B -m unittest backend.test_api backend.test_platform -v
 ```
 
-Prototype fonctionnel de backend, pas une déclaration de préparation à la
-production : le frontend reste à raccorder ; la vérification d'email, les
+Prototype fonctionnel, pas une déclaration de préparation à la production :
+la vérification d'email, les
 notifications, les groupes/classes, l'édition de nouveaux modèles d'exercices,
 le memory, les médias et les intégrations externes ne sont pas implémentés.
 Le serveur doit être déployé derrière HTTPS avant utilisation distante des

@@ -1,4 +1,3 @@
-const demoUserNameKey = "plp.demoUserName";
 const themeStorageKey = "plp.theme";
 const languageStorageKey = "plp.language";
 
@@ -25,99 +24,138 @@ const translations = {
     }
 };
 
-function updateHeader() {
-    const storedUserName = localStorage.getItem(demoUserNameKey);
+function updateHeader(user = PLAuth.session()?.user) {
+    const signedIn = Boolean(user);
     const userName = document.getElementById("userName");
     const loginButton = document.getElementById("loginButton");
     const registerButton = document.getElementById("registerButton");
     const logoutButton = document.getElementById("logoutButton");
     const pdpImage = document.getElementById("userPDP");
-    const exos1Button = document.getElementById("exos1B");
-    const exos2Button = document.getElementById("exos2B");
-    const exos3Button = document.getElementById("exos3B");
-    const exosButton = document.getElementById("ExercicesButton");
-    const usersButton = document.getElementById("UsersButton");
-    const planningButton = document.getElementById("PlanningButton");
 
     if (userName) {
-        userName.textContent = storedUserName || "";
-        userName.hidden = !storedUserName;
+        userName.textContent = user?.username || "";
+        userName.hidden = !signedIn;
     }
-    if (loginButton) {
-        loginButton.hidden = Boolean(storedUserName);
-    }
-    if (exosButton) {
-        exosButton.hidden = !storedUserName;
-    }
-    if (registerButton) {
-        registerButton.hidden = Boolean(storedUserName);
-    }
-    if (pdpImage){
-        registerButton.hidden = Boolean(storedUserName);
-        pdpImage.hidden = !storedUserName;
-    }
-    if (usersButton){
-        usersButton.hidden = !storedUserName;
-    }
-    if (planningButton){
-        planningButton.hidden = !storedUserName;
-    }
-    if (exos1Button){
-        registerButton.hidden = Boolean(storedUserName);
-        exos1Button.hidden = !storedUserName;
-        exos2Button.hidden = !storedUserName;
-        exos3Button.hidden = !storedUserName;
-    }
+    if (loginButton) loginButton.hidden = signedIn;
+    if (registerButton) registerButton.hidden = signedIn;
+    if (logoutButton) logoutButton.hidden = !signedIn;
+    if (pdpImage) pdpImage.hidden = !signedIn;
 
-    if (logoutButton) {
-        logoutButton.hidden = !storedUserName;
-        logoutButton.addEventListener("click", () => {
-            localStorage.removeItem(demoUserNameKey);
-            window.location.href = "/index.html";
+    ["ExercicesButton", "UsersButton", "PlanningButton", "exos1B", "exos2B", "exos3B"]
+        .forEach((id) => {
+            const element = document.getElementById(id);
+            if (element) element.hidden = !signedIn;
         });
-    }
 
-    const logo = document.getElementById("logo");
-    if (logo) {
-        logo.addEventListener("click", () => {
-            window.location.href = "/index.html";
+    if (logoutButton && !logoutButton.dataset.configured) {
+        logoutButton.dataset.configured = "true";
+        logoutButton.addEventListener("click", async () => {
+            try {
+                await PLAuth.request("/auth/logout", { method: "POST" });
+            } catch (error) {
+                console.error("La révocation de la session sur le serveur a échoué.", error);
+                window.alert("La déconnexion locale est effectuée, mais le serveur n'a pas confirmé la révocation de la session.");
+            } finally {
+                PLAuth.clearSession();
+                window.location.assign("/index.html");
+            }
         });
-        logo.style.cursor = "pointer";
-    }
-
-    const logoMini = document.getElementById("logoMini");
-    if (logoMini) {
-        logoMini.addEventListener("click", () => {
-            window.location.href = "/index.html";
-        });
-        logoMini.style.cursor = "pointer";
     }
 }
 
-function saveDemoSession(userName) {
-    localStorage.setItem(demoUserNameKey, userName);
-    window.location.href = "exosR.html";
+function setAuthMessage(message, isError = false) {
+    const element = document.getElementById("authMessage");
+    if (!element) return;
+    element.textContent = message;
+    element.hidden = !message;
+    element.dataset.error = String(isError);
+}
+
+function safeReturnPath() {
+    const requested = new URLSearchParams(window.location.search).get("next");
+    if (!requested || !requested.startsWith("/") || requested.startsWith("//")) {
+        return "/exosR.html";
+    }
+    const url = new URL(requested, window.location.origin);
+    if (url.origin !== window.location.origin
+        || ["/login.html", "/register.html"].includes(url.pathname)) {
+        return "/exosR.html";
+    }
+    return `${url.pathname}${url.search}${url.hash}`;
 }
 
 function configureLoginForm() {
     const form = document.getElementById("loginForm");
-    if (!form) {
-        return;
+    if (!form) return;
+
+    if (new URLSearchParams(window.location.search).has("registered")) {
+        setAuthMessage("Votre compte a été créé. Vous pouvez maintenant vous connecter.");
     }
 
-    form.addEventListener("submit", (event) => {
+    form.addEventListener("submit", async (event) => {
         event.preventDefault();
-        const email = form.elements.email.value.trim();
-        saveDemoSession(email.split("@")[0] || "Utilisateur");
+        const submitButton = form.querySelector('[type="submit"]');
+        submitButton.disabled = true;
+        setAuthMessage("");
+        try {
+            const result = await PLAuth.request("/auth/login", {
+                method: "POST",
+                body: JSON.stringify({
+                    email: form.elements.email.value.trim(),
+                    password: form.elements.password.value
+                })
+            });
+            PLAuth.saveSession(result.access_token, result.user);
+            window.location.assign(safeReturnPath());
+        } catch (error) {
+            setAuthMessage(error.message, true);
+        } finally {
+            submitButton.disabled = false;
+        }
+    });
+}
+
+function configureRegisterForm() {
+    const form = document.getElementById("registerForm");
+    if (!form) return;
+
+    form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const password = form.elements.password;
+        const confirmPassword = form.elements.confirmPassword;
+        if (password.value !== confirmPassword.value) {
+            confirmPassword.setCustomValidity("Les mots de passe ne correspondent pas.");
+            confirmPassword.reportValidity();
+            confirmPassword.setCustomValidity("");
+            return;
+        }
+
+        const submitButton = form.querySelector('[type="submit"]');
+        submitButton.disabled = true;
+        setAuthMessage("");
+        try {
+            await PLAuth.request("/auth/register", {
+                method: "POST",
+                body: JSON.stringify({
+                    username: form.elements.username.value.trim(),
+                    email: form.elements.email.value.trim(),
+                    password: password.value,
+                    role: form.elements.role.value
+                })
+            });
+            window.location.assign("/login.html?registered=1");
+        } catch (error) {
+            setAuthMessage(error.message, true);
+        } finally {
+            submitButton.disabled = false;
+        }
     });
 }
 
 function configureMobileHeader() {
     const menuButton = document.getElementById("menuButton");
     const menu = document.getElementById("headerMenu");
-    if (!menuButton || !menu) {
-        return;
-    }
+    if (!menuButton || !menu) return;
 
     const closeMenu = () => {
         menuButton.setAttribute("aria-expanded", "false");
@@ -131,17 +169,11 @@ function configureMobileHeader() {
         menuButton.setAttribute("aria-label", isOpen ? "Ouvrir le menu" : "Fermer le menu");
         menu.classList.toggle("is-open", !isOpen);
     });
-
     menu.addEventListener("click", (event) => {
-        if (event.target.closest("button")) {
-            closeMenu();
-        }
+        if (event.target.closest("button")) closeMenu();
     });
-
     window.addEventListener("resize", () => {
-        if (window.innerWidth > 700) {
-            closeMenu();
-        }
+        if (window.innerWidth > 700) closeMenu();
     });
 }
 
@@ -149,9 +181,7 @@ function configureSettingsPanel() {
     const settingsButton = document.getElementById("settingsButton");
     const settingsPanel = document.getElementById("settingsPanel");
     const settingsContent = document.getElementById("settingsContent");
-    if (!settingsButton || !settingsPanel || !settingsContent) {
-        return;
-    }
+    if (!settingsButton || !settingsPanel || !settingsContent) return;
 
     settingsButton.addEventListener("click", () => {
         const isOpen = settingsButton.getAttribute("aria-expanded") === "true";
@@ -164,16 +194,13 @@ function configureSettingsPanel() {
 
 function configureTheme() {
     const themeSelect = document.getElementById("themeSelect");
-    if (!themeSelect) {
-        return;
-    }
+    if (!themeSelect) return;
 
     const savedTheme = localStorage.getItem(themeStorageKey)
         ?? localStorage.getItem("plp.homeTheme");
     const theme = savedTheme === "dark" ? "dark" : "light";
     document.body.dataset.theme = theme;
     themeSelect.value = theme;
-
     themeSelect.addEventListener("change", () => {
         const selectedTheme = themeSelect.value === "dark" ? "dark" : "light";
         document.body.dataset.theme = selectedTheme;
@@ -186,9 +213,7 @@ function configureLanguage() {
         document.getElementById("headerLanguageSelect"),
         document.getElementById("languageSelect")
     ].filter(Boolean);
-    if (!languageSelects.length) {
-        return;
-    }
+    if (!languageSelects.length) return;
 
     const supportedLanguages = new Set(
         Array.from(languageSelects[0].options, (option) => option.value)
@@ -211,52 +236,54 @@ function configureLanguage() {
     });
 }
 
-function configureRegisterForm() {
-    const form = document.getElementById("registerForm");
-    if (!form) {
-        return;
-    }
-
-    form.addEventListener("submit", (event) => {
-        event.preventDefault();
-
-        const password = form.elements.password;
-        const confirmPassword = form.elements.confirmPassword;
-        if (password.value !== confirmPassword.value) {
-            confirmPassword.setCustomValidity("Les mots de passe ne correspondent pas.");
-            confirmPassword.reportValidity();
-            confirmPassword.setCustomValidity("");
-            return;
-        }
-
-        saveDemoSession(form.elements.username.value.trim() || "Utilisateur");
-    });
-}
-
 function togglePasswordVisibility(inputId) {
     const input = document.getElementById(inputId);
     const checkboxId = inputId === "confirmPassword" ? "showConfirmPassword" : "showPassword";
     const checkbox = document.getElementById(checkboxId);
-    if (input && checkbox) {
-        input.type = checkbox.checked ? "text" : "password";
-    }
+    if (input && checkbox) input.type = checkbox.checked ? "text" : "password";
 }
-
-// Language
 
 function applyLanguage(language) {
     const dictionary = translations[language] || translations.fr;
-
     document.documentElement.lang = language;
-
     document.querySelectorAll("[data-i18n]").forEach((element) => {
-        const key = element.dataset.i18n;
-        const text = dictionary[key] ?? translations.fr[key];
-
-        if (text !== undefined) {
-            element.textContent = text;
-        }
+        const text = dictionary[element.dataset.i18n] ?? translations.fr[element.dataset.i18n];
+        if (text !== undefined) element.textContent = text;
     });
+}
+
+async function initializeAuthentication() {
+    const publicPages = ["/", "/index.html", "/login.html", "/register.html"];
+    const path = window.location.pathname;
+    const isPublicPage = publicPages.includes(path);
+    const currentSession = PLAuth.session();
+
+    if (!currentSession) {
+        updateHeader(null);
+        if (!isPublicPage) {
+            const returnTo = `${path}${window.location.search}${window.location.hash}`;
+            window.location.replace(`/login.html?next=${encodeURIComponent(returnTo)}`);
+        }
+        return;
+    }
+
+    try {
+        const user = await PLAuth.request("/users/me");
+        PLAuth.saveUser(user);
+        updateHeader(user);
+        if (path === "/login.html" || path === "/register.html") {
+            window.location.replace("/exosR.html");
+        }
+    } catch (error) {
+        if (error.status === 401) PLAuth.clearSession();
+        updateHeader(null);
+        if (!isPublicPage) {
+            const query = error.status === 401 ? "?reason=expired" : "?reason=offline";
+            window.location.replace(`/login.html${query}`);
+        } else if (error.status !== 401) {
+            setAuthMessage(error.message, true);
+        }
+    }
 }
 
 window.togglePasswordVisibility = togglePasswordVisibility;
@@ -268,3 +295,4 @@ configureTheme();
 configureLanguage();
 configureLoginForm();
 configureRegisterForm();
+initializeAuthentication();

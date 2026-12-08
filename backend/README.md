@@ -46,7 +46,9 @@ Réponse 200 :
 
 ### POST /api/v1/exercises
 
-Génère un exercice et le conserve temporairement côté serveur.
+Génère un exercice et le conserve temporairement côté serveur. Un jeton Bearer
+obtenu via `POST /api/v1/auth/login` est obligatoire pour générer, récupérer
+ou corriger un exercice. `GET /api/v1/exercise-types` reste public.
 Corps JSON requis ; `{}` utilise les valeurs par défaut :
 
 | Champ | Type | Défaut | Valeurs |
@@ -77,7 +79,10 @@ Erreur 422 : type, niveau ou corps invalide.
 Exemple PowerShell :
 
 ```powershell
-$exercice = Invoke-RestMethod http://127.0.0.1:8000/api/v1/exercises -Method Post -ContentType 'application/json' -Body '{"type":"denombrement","difficulty":1}'
+$base = 'http://127.0.0.1:8000/api/v1'
+$login = Invoke-RestMethod "$base/auth/login" -Method Post -ContentType 'application/json' -Body '{"email":"prof@example.test","password":"Exemple-mot-de-passe-123"}'
+$headers = @{ Authorization = "Bearer $($login.access_token)" }
+$exercice = Invoke-RestMethod "$base/exercises" -Headers $headers -Method Post -ContentType 'application/json' -Body '{"type":"denombrement","difficulty":1}'
 $exercice
 ```
 
@@ -90,7 +95,7 @@ Erreur 404 : identifiant inconnu, cache évincé ou serveur redémarré.
 Erreur 422 : identifiant mal formé.
 
 ```powershell
-Invoke-RestMethod "http://127.0.0.1:8000/api/v1/exercises/$($exercice.identifiant)"
+Invoke-RestMethod "$base/exercises/$($exercice.identifiant)" -Headers $headers
 ```
 
 ### POST /api/v1/exercises/{identifier}/answers
@@ -118,7 +123,7 @@ invalide (par exemple une chaîne pour le dénombrement). Une correction révèl
 la solution et peut être redemandée ; aucun résultat n'est stocké.
 
 ```powershell
-Invoke-RestMethod "http://127.0.0.1:8000/api/v1/exercises/$($exercice.identifiant)/answers" -Method Post -ContentType 'application/json' -Body '{"reponse":3}'
+Invoke-RestMethod "$base/exercises/$($exercice.identifiant)/answers" -Headers $headers -Method Post -ContentType 'application/json' -Body '{"reponse":3}'
 ```
 
 ### Format des erreurs
@@ -146,17 +151,22 @@ Les origines CORS autorisées par défaut sont `http://localhost:5500` et
 $env:PLP_CORS_ORIGINS = 'http://localhost:3000,https://exemple.fr'
 ```
 
-Utiliser une origine HTTP pour les pages clientes. Le frontend existant reste
-autonome ; son raccordement à l'API est à effectuer séparément.
+Utiliser une origine HTTP pour les pages clientes (par exemple l'extension
+Live Server de VS Code sur le port 5500). Le frontend utilise par défaut
+`http://<hôte-de-la-page>:8000/api/v1`. Pour un backend distant, définir
+`window.PL_API_BASE_URL` avant de charger `auth.js`, et ajouter l'origine du
+frontend à `PLP_CORS_ORIGINS`.
 
-Les seules routes `/api/v1/exercises` utilisent le cache de démonstration.
+Les routes `/api/v1/exercises` utilisent le cache de démonstration et exigent
+un compte connecté.
 Les routes `/api/v1/sessions` utilisent SQLite et persistent au redémarrage.
 Le cache conserve les 1 000 derniers exercices, évince le plus ancien et se
 vide au redémarrage. Utiliser un seul worker : les caches ne sont pas partagés
-entre processus. Aucun compte, authentification, donnée personnelle, historique,
-base de données ni service externe dans les routes de démonstration.
-Les routes de comptes sont disponibles mais les formulaires existants ne sont
-pas encore raccordés à l'API. Les exercices memory ne font
+entre processus. Les routes de génération n'enregistrent aucun compte,
+donnée personnelle ou historique d'exercice dans le cache ; les comptes et les
+données de la plateforme sont persistés séparément dans SQLite.
+Les formulaires de connexion et d'inscription du site utilisent les routes de
+comptes. Les exercices memory ne font
 pas partie des trois types du générateur actuel. Niveaux et vocabulaire restent
 ceux du MVP ; aucune garantie d'unicité des contenus tirés.
 

@@ -26,40 +26,6 @@
     return `${Date.now().toString(16)}-${Math.random().toString(16).slice(2)}`;
   }
 
-  async function generateAssociation(difficulty) {
-    const template = await loadTemplate("association");
-    const model = template.modeles[Math.floor(Math.random() * template.modeles.length)];
-    const count = template.difficultes[String(difficulty)].nombre_paires;
-    const pairs = shuffle([...model.paires]).slice(0, count);
-    const elements = shuffle(pairs.map(([left]) => left));
-    const correspondances = shuffle(pairs.map(([, right]) => right));
-
-    return {
-      identifiant: identifier(),
-      type: "association",
-      difficulte: difficulty,
-      enonce: template.enonce,
-      propositions: { elements, correspondances },
-      bonne_reponse: Object.fromEntries(pairs)
-    };
-  }
-
-  async function generateIntrus(difficulty) {
-    const template = await loadTemplate("intrus");
-    const model = template.modeles[Math.floor(Math.random() * template.modeles.length)];
-    const count = template.difficultes[String(difficulty)].nombre_elements;
-    const choices = shuffle([...model.elements.slice(0, count), model.intrus]);
-
-    return {
-      identifiant: identifier(),
-      type: "intrus",
-      difficulte: difficulty,
-      enonce: template.enonce,
-      propositions: choices,
-      bonne_reponse: model.intrus
-    };
-  }
-
   async function generateMemory(difficulty) {
     const template = await loadTemplate("memory");
     const model = template.modeles[Math.floor(Math.random() * template.modeles.length)];
@@ -81,12 +47,31 @@
   async function generate(type, difficulty = null) {
     const level = difficulty === null
       ? 1 + Math.floor(Math.random() * 3)
-      : ([1, 2, 3].includes(difficulty) ? difficulty : 1);
-    if (type === "association") return generateAssociation(level);
-    if (type === "intrus") return generateIntrus(level);
-    if (type === "memory") return generateMemory(level);
-    throw new Error(`Type d'exercice non disponible : ${type}`);
+      : difficulty;
+    if (type === "memory") {
+      await window.PLAuth.request("/users/me");
+      return generateMemory(level);
+    }
+
+    return window.PLAuth.request("/exercises", {
+      method: "POST",
+      body: JSON.stringify({ type, difficulty: level })
+    });
   }
 
-  window.ExerciseGenerator = { generate };
+  function submitAnswer(identifier, answer) {
+    return window.PLAuth.request(`/exercises/${encodeURIComponent(identifier)}/answers`, {
+      method: "POST",
+      body: JSON.stringify({ reponse: answer })
+    });
+  }
+
+  function checkPair(identifier, left, right) {
+    return window.PLAuth.request(`/exercises/${encodeURIComponent(identifier)}/pairs`, {
+      method: "POST",
+      body: JSON.stringify({ gauche: left, droite: right })
+    });
+  }
+
+  window.ExerciseGenerator = { generate, submitAnswer, checkPair };
 })();

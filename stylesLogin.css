@@ -73,6 +73,15 @@ form#loginForm {
     accent-color: #007bff;
 }
 
+#authMessage {
+    color: #155724;
+    font-size: 0.95rem;
+}
+
+#authMessage[data-error="true"] {
+    color: #b02a37;
+}
+
 #loginForm label[for="student"],
 #loginForm label[for="teacher"],
 #loginForm label[for="parent"],

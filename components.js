@@ -13,6 +13,14 @@ async function injectComponent(selector, file) {
 }
 
 async function loadComponents() {
+    const publicPages = ["/", "/index.html", "/login.html", "/register.html"];
+    if (!publicPages.includes(window.location.pathname)
+        && !localStorage.getItem("plp.accessToken")) {
+        const returnTo = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+        window.location.replace(`/login.html?next=${encodeURIComponent(returnTo)}`);
+        return;
+    }
+
     const footerPlaceholder = document.querySelector("#site-footer");
 
     await Promise.all([
@@ -24,10 +32,20 @@ async function loadComponents() {
         await injectComponent("#site-settings", "/settings.html");
     }
 
-    const pageScript = document.createElement("script");
-    pageScript.src = "/script.js";
-    pageScript.onerror = () => console.error("Impossible de charger script.js");
-    document.body.appendChild(pageScript);
+    if (!window.PLAuth) {
+        await loadScript("/auth.js");
+    }
+    await loadScript("/script.js");
+}
+
+function loadScript(src) {
+    return new Promise((resolve, reject) => {
+        const script = document.createElement("script");
+        script.src = src;
+        script.onload = resolve;
+        script.onerror = () => reject(new Error(`Impossible de charger ${src}`));
+        document.body.appendChild(script);
+    });
 }
 
 loadComponents().catch((error) => {
