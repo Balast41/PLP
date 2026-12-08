@@ -14,6 +14,7 @@ from .schemas import (
     AnswerRequest, Catalog, Correction, Error, Exercise, GenerateRequest, Health,
     PairAnswer, PairCorrection,
 )
+from .security import User
 from .store import ExerciseStore
 from .database import Database
 from .platform import router as platform_router
@@ -51,7 +52,7 @@ def create_app(db_path: str | None = None) -> FastAPI:
         return Catalog(types=list(EXERCISE_TYPES), difficultes=[1, 2, 3])
 
     @app.post("/api/v1/exercises", response_model=Exercise, status_code=201, tags=["Exercices"], summary="Générer un exercice")
-    def generate(payload: GenerateRequest, request: Request, response: Response):
+    def generate(payload: GenerateRequest, request: Request, response: Response, user: User):
         """Génère et conserve un exercice. La bonne réponse reste côté serveur."""
         exercise = generate_exercise(payload.type, payload.difficulty)
         request.app.state.exercises.add(exercise)
@@ -65,12 +66,12 @@ def create_app(db_path: str | None = None) -> FastAPI:
         return exercise
 
     @app.get("/api/v1/exercises/{identifier}", response_model=Exercise, responses={404: {"model": Error}}, tags=["Exercices"], summary="Récupérer un exercice")
-    def retrieve(identifier: UUID, request: Request):
+    def retrieve(identifier: UUID, request: Request, user: User):
         """Renvoie l'exercice conservé en mémoire, sans sa réponse."""
         return find(identifier, request)
 
     @app.post("/api/v1/exercises/{identifier}/answers", response_model=Correction, responses={404: {"model": Error}}, tags=["Exercices"], summary="Corriger une réponse")
-    def correct(identifier: UUID, payload: AnswerRequest, request: Request):
+    def correct(identifier: UUID, payload: AnswerRequest, request: Request, user: User):
         """Compare exactement la réponse soumise et renvoie la solution. Aucun résultat n'est conservé."""
         exercise = find(identifier, request)
         expected = exercise["bonne_reponse"]
@@ -83,7 +84,7 @@ def create_app(db_path: str | None = None) -> FastAPI:
         )
 
     @app.post("/api/v1/exercises/{identifier}/pairs", response_model=PairCorrection, responses={404: {"model": Error}}, tags=["Exercices"], summary="Vérifier une paire d'association")
-    def correct_pair(identifier: UUID, payload: PairAnswer, request: Request):
+    def correct_pair(identifier: UUID, payload: PairAnswer, request: Request, user: User):
         """Vérifie une paire sans révéler les autres bonnes réponses."""
         exercise = find(identifier, request)
         if exercise["type"] != "association":

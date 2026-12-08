@@ -25,7 +25,7 @@ class Exercise(BaseModel):
     type: ExerciseType
     difficulte: Difficulty
     enonce: str
-    propositions: Associations | list[str] | list[int]
+    propositions: Associations | list[dict[str, StrictStr]] | list[str] | list[int]
 
 
 class AnswerRequest(BaseModel):

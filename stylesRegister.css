@@ -67,6 +67,15 @@ form#registerForm {
     accent-color: #007bff;
 }
 
+#authMessage {
+    color: #155724;
+    font-size: 0.95rem;
+}
+
+#authMessage[data-error="true"] {
+    color: #b02a37;
+}
+
 #registerForm label[for="student"],
 #registerForm label[for="teacher"],
 #registerForm label[for="parent"],

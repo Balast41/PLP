@@ -6,6 +6,7 @@
   const colWords = document.getElementById("col-words");
   const answersList = document.getElementById("answers-list");
   const nextButton = document.getElementById("next-exercise");
+  const errorEl = document.getElementById("exercise-error");
   const exerciseFrame = board.closest(".exercise-frame");
 
   let completedPairs = 0;
@@ -105,7 +106,7 @@
     }
   }
 
-  function finishDrag(event) {
+  async function finishDrag(event) {
     if (!dragState || event.pointerId !== dragState.pointerId) return;
 
     const { source, target, ghost } = dragState;
@@ -117,21 +118,36 @@
     if (!target) return;
     const left = source.dataset.side === "image" ? source : target;
     const right = source.dataset.side === "word" ? source : target;
-    const isCorrect = exercise
-      ? exercise.bonne_reponse[left.dataset.value] === right.dataset.value
-      : source.dataset.id === target.dataset.id;
+    source.disabled = true;
+    target.disabled = true;
+    try {
+      const result = await ExerciseGenerator.checkPair(
+        exercise.identifiant,
+        left.dataset.value,
+        right.dataset.value
+      );
+      if (result.correcte) {
+        completePair(source, target);
+        return;
+      }
 
-    if (isCorrect) {
-      completePair(source, target);
-      return;
+      source.classList.add("wrong");
+      target.classList.add("wrong");
+      source.disabled = false;
+      target.disabled = false;
+      setTimeout(() => {
+        source.classList.remove("wrong");
+        target.classList.remove("wrong");
+      }, 400);
+    } catch (error) {
+      source.disabled = false;
+      target.disabled = false;
+      errorEl.textContent = error.message;
+      errorEl.hidden = false;
+      if (error.status === 401) {
+        window.location.assign(`/login.html?next=${encodeURIComponent(window.location.pathname)}`);
+      }
     }
-
-    source.classList.add("wrong");
-    target.classList.add("wrong");
-    setTimeout(() => {
-      source.classList.remove("wrong");
-      target.classList.remove("wrong");
-    }, 400);
   }
 
   function cancelDrag(event) {
@@ -168,18 +184,19 @@
     colImages.innerHTML = "";
     colWords.innerHTML = "";
     answersList.innerHTML = "";
+    errorEl.hidden = true;
 
     try {
       exercise = await ExerciseGenerator.generate("association");
       pairs = exercise.propositions.elements.map((left) => ({
         id: left,
         image: left,
-        mot: exercise.bonne_reponse[left]
+        mot: ""
       }));
     } catch (error) {
-      console.warn("Générateur indisponible, données locales utilisées.", error);
-      exercise = null;
-      pairs = DATA;
+      errorEl.textContent = error.message;
+      errorEl.hidden = false;
+      return;
     }
 
     exerciseFrame.style.setProperty("--association-rows", pairs.length);
@@ -188,9 +205,9 @@
       item.dataset.value = p.image;
       colImages.append(item);
     });
-    shuffle(pairs).forEach((p) => {
-      const item = makeItem(p, "word");
-      item.dataset.value = p.mot;
+    shuffle(exercise.propositions.correspondances).forEach((word) => {
+      const item = makeItem({ mot: word }, "word");
+      item.dataset.value = word;
       colWords.append(item);
     });
   }

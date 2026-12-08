@@ -10,6 +10,8 @@
 
 <body>
   <div id="site-header"></div>
+  <script src="/auth.js"></script>
+  <script src="/auth-guard.js"></script>
   <main class="exercise-frame">
     <div class="exercise-help">
       <button class="help-button" type="button" aria-label="Afficher les informations de l'exercice" aria-describedby="exercise-help-text">?</button>
@@ -23,6 +25,7 @@
       <div id="answers-list" class="answers-list"></div>
     </section>
 
+    <p id="exercise-error" role="status" aria-live="polite" hidden></p>
     <div id="board" class="board">
       <div id="col-images" class="col"></div>
       <div id="col-words" class="col"></div>
@@ -31,7 +34,6 @@
 
   <button id="next-exercise" class="next-exercise" type="button" aria-label="Recommencer l'exercice" hidden>→</button>
 
-  <script src="/exercices/association/data.js"></script>
   <script src="/generateur/exercise_generator.js"></script>
   <script src="/exercices/association/script.js"></script>
 

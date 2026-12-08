@@ -7,6 +7,7 @@
 
   const grid = document.getElementById("grid");
   const nextButton = document.getElementById("next-exercise");
+  const errorEl = document.getElementById("exercise-error");
 
   let first = null;   // première carte retournée
   let locked = false; // bloque les clics pendant la comparaison
@@ -103,6 +104,7 @@
   async function start() {
     first = null; locked = false; matched = 0;
     nextButton.hidden = true;
+    errorEl.hidden = true;
     grid.innerHTML = "";
 
     let chosen;
@@ -114,9 +116,9 @@
         mot: exercise.bonne_reponse[left]
       }));
     } catch (error) {
-      console.warn("Générateur indisponible, données locales utilisées.", error);
-      totalPairs = Math.min(NB_PAIRES, DATA.length);
-      chosen = shuffle(DATA).slice(0, totalPairs);
+      errorEl.textContent = error.message;
+      errorEl.hidden = false;
+      return;
     }
 
     totalPairs = chosen.length;

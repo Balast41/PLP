@@ -8,6 +8,7 @@
   const progressEl = document.getElementById("progress");
   const srEl = document.getElementById("sr");
   const nextButton = document.getElementById("next-exercise");
+  const errorEl = document.getElementById("exercise-error");
 
   let questions = [];
   let index = 0;
@@ -28,10 +29,15 @@
   // en { image, text, label } où label sert aux lecteurs d'écran.
   function normalize(item) {
     if (item && typeof item === "object") {
-      return { image: item.image, text: item.texte || "", label: item.alt || item.texte || "image" };
+      return {
+        image: item.image,
+        text: item.texte || "",
+        label: item.alt || item.texte || "image",
+        value: item
+      };
     }
-    if (isImagePath(item)) return { image: item, text: "", label: "image" };
-    return { image: null, text: item, label: item };
+    if (isImagePath(item)) return { image: item, text: "", label: "image", value: item };
+    return { image: null, text: item, label: item, value: item };
   }
 
   function isSameChoice(left, right) {
@@ -42,25 +48,14 @@
     return normalize(left).label === normalize(right).label;
   }
 
-  // Construit les 5 propositions d'une question. Le booléen isIntrus identifie
-  // la bonne réponse sans comparer de texte (utile quand ce sont des images).
-  function buildChoices(q) {
-    if (!Array.isArray(q.memes) || q.memes.length < 1) {
-      console.warn("Question à corriger : il faut au moins un élément dans « memes »", q);
-    }
-    const items = [
-      ...q.memes.map((m) => ({ ...normalize(m), isIntrus: false })),
-      { ...normalize(q.intrus), isIntrus: true }
-    ];
-    return shuffle(items); // l'intrus change de place à chaque fois
+  function buildChoices(items) {
+    return shuffle(items.map(normalize));
   }
 
   function makeButton(item) {
     const btn = document.createElement("button");
     btn.type = "button";
     btn.className = "choice";
-    btn.dataset.intrus = item.isIntrus ? "1" : "0";
-
     if (item.image) {
       const img = document.createElement("img");
       img.src = item.image;
@@ -81,34 +76,29 @@
     buildChoices(questions[index]).forEach((item) => choicesEl.append(makeButton(item)));
   }
 
-  function answer(item) {
+  async function answer(item) {
     const buttons = [...choicesEl.children];
-
-    buttons.forEach((b) => {
-      b.disabled = true;
-      const isIntrus = exercise
-        ? isSameChoice(
-            b._item.image ? { image: b._item.image, alt: b._item.label } : b._item.text,
-            exercise.bonne_reponse
-          )
-        : b._item.isIntrus;
-      if (isIntrus) b.classList.add("correct");
-    });
-
-    const intrus = exercise
-      ? exercise.bonne_reponse
-      : buttons.find((b) => b._item.isIntrus)._item.label;
-    const isCorrect = exercise
-      ? isSameChoice(
-          item.image ? { image: item.image, alt: item.label } : item.text,
-          exercise.bonne_reponse
-        )
-      : item.isIntrus;
-    srEl.textContent = isCorrect
-      ? "Bonne réponse."
-      : `L'intrus était : ${typeof intrus === "string" ? intrus : intrus.alt || intrus.image}.`;
-
-    nextButton.hidden = false;
+    buttons.forEach((button) => { button.disabled = true; });
+    try {
+      const result = await ExerciseGenerator.submitAnswer(exercise.identifiant, item.value);
+      buttons.forEach((button) => {
+        if (isSameChoice(button._item.value, result.bonne_reponse)) button.classList.add("correct");
+      });
+      const solution = typeof result.bonne_reponse === "string"
+        ? result.bonne_reponse
+        : result.bonne_reponse.alt || result.bonne_reponse.image;
+      srEl.textContent = result.correcte
+        ? "Bonne réponse."
+        : `L'intrus était : ${solution}.`;
+      nextButton.hidden = false;
+    } catch (error) {
+      errorEl.textContent = error.message;
+      errorEl.hidden = false;
+      buttons.forEach((button) => { button.disabled = false; });
+      if (error.status === 401) {
+        window.location.assign(`/login.html?next=${encodeURIComponent(window.location.pathname)}`);
+      }
+    }
   }
 
   function next() {
@@ -121,16 +111,15 @@
   async function start() {
     index = 0;
     nextButton.hidden = true;
+    errorEl.hidden = true;
     try {
       exercise = await ExerciseGenerator.generate("intrus");
-      questions = [{
-        memes: exercise.propositions.filter((choice) => choice !== exercise.bonne_reponse),
-        intrus: exercise.bonne_reponse
-      }];
+      questions = [exercise.propositions];
     } catch (error) {
-      console.warn("Générateur indisponible, données locales utilisées.", error);
-      exercise = null;
-      questions = shuffle(DATA);
+      errorEl.textContent = error.message;
+      errorEl.hidden = false;
+      choicesEl.replaceChildren();
+      return;
     }
     showQuestion();
   }
